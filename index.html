@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confidential File Transfer</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-shield-alt"></i> Confidential File Transfer</h1>
+            <p>Secure file sharing with privacy encryption</p>
+        </header>
+
+        <div id="wallet-section">
+            <div class="wallet-status">
+                <div id="wallet-info" class="hidden">
+                    <i class="fas fa-wallet"></i>
+                    <span id="wallet-address"></span>
+                    <button id="disconnect-btn" class="btn btn-secondary">Disconnect</button>
+                </div>
+                <button id="connect-btn" class="btn btn-primary">
+                    <i class="fas fa-plug"></i> Connect Wallet
+                </button>
+            </div>
+        </div>
+
+        <div id="app-content" class="hidden">
+            <nav class="tab-navigation">
+                <button class="tab-btn active" data-tab="upload">
+                    <i class="fas fa-upload"></i> Upload File
+                </button>
+                <button class="tab-btn" data-tab="files">
+                    <i class="fas fa-folder"></i> My Files
+                </button>
+                <button class="tab-btn" data-tab="shared">
+                    <i class="fas fa-share"></i> Shared with Me
+                </button>
+                <button class="tab-btn" data-tab="manage">
+                    <i class="fas fa-cog"></i> Manage
+                </button>
+            </nav>
+
+            <div class="tab-content">
+                <!-- Upload File Tab -->
+                <div id="upload-tab" class="tab-panel active">
+                    <div class="card">
+                        <h2><i class="fas fa-cloud-upload-alt"></i> Upload New File</h2>
+                        <form id="upload-form">
+                            <div class="form-group">
+                                <label for="file-input">Select File:</label>
+                                <input type="file" id="file-input" required>
+                                <div class="file-info" id="file-info"></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="file-description">Description (encrypted):</label>
+                                <textarea id="file-description" placeholder="Enter file description..." rows="3"></textarea>
+                            </div>
+                            <div class="form-group">
+                                <label for="expiration-hours">Expiration (hours):</label>
+                                <select id="expiration-hours">
+                                    <option value="0">Never expires</option>
+                                    <option value="1">1 hour</option>
+                                    <option value="24">24 hours</option>
+                                    <option value="168">1 week</option>
+                                    <option value="720">30 days</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Upload File
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- My Files Tab -->
+                <div id="files-tab" class="tab-panel">
+                    <div class="card">
+                        <h2><i class="fas fa-folder-open"></i> My Files</h2>
+                        <div id="my-files-list" class="files-list">
+                            <div class="loading">Loading files...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Shared Files Tab -->
+                <div id="shared-tab" class="tab-panel">
+                    <div class="card">
+                        <h2><i class="fas fa-users"></i> Files Shared with Me</h2>
+                        <div id="shared-files-list" class="files-list">
+                            <div class="loading">Loading shared files...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manage Tab -->
+                <div id="manage-tab" class="tab-panel">
+                    <div class="card">
+                        <h2><i class="fas fa-chart-bar"></i> Statistics</h2>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <i class="fas fa-file"></i>
+                                <div class="stat-value" id="total-files">0</div>
+                                <div class="stat-label">Total Files</div>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-share-alt"></i>
+                                <div class="stat-value" id="shared-files">0</div>
+                                <div class="stat-label">Shared Files</div>
+                            </div>
+                            <div class="stat-item">
+                                <i class="fas fa-download"></i>
+                                <div class="stat-value" id="total-downloads">0</div>
+                                <div class="stat-label">Total Downloads</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2><i class="fas fa-broom"></i> Cleanup</h2>
+                        <p>Remove expired files from the system</p>
+                        <button id="cleanup-btn" class="btn btn-warning">
+                            <i class="fas fa-trash-alt"></i> Cleanup Expired Files
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- File Detail Modal -->
+        <div id="file-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modal-title">File Details</h2>
+                    <span class="close">&times;</span>
+                </div>
+                <div class="modal-body" id="modal-body">
+                    <!-- File details will be populated here -->
+                </div>
+                <div class="modal-footer">
+                    <button id="modal-close" class="btn btn-secondary">Close</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Share File Modal -->
+        <div id="share-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Share File</h2>
+                    <span class="close">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <form id="share-form">
+                        <input type="hidden" id="share-file-id">
+                        <div class="form-group">
+                            <label for="recipient-address">Recipient Address:</label>
+                            <input type="text" id="recipient-address" placeholder="0x..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="access-level">Access Level:</label>
+                            <select id="access-level" required>
+                                <option value="1">Read Only</option>
+                                <option value="2">Download</option>
+                                <option value="3">Full Access</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-share"></i> Share File
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loading-overlay" class="loading-overlay hidden">
+            <div class="spinner"></div>
+            <p id="loading-text">Processing...</p>
+        </div>
+
+        <!-- Notification -->
+        <div id="notification" class="notification hidden">
+            <span id="notification-text"></span>
+            <button id="notification-close">&times;</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js"
+            onload="console.log('Ethers.js loaded successfully')"
+            onerror="console.error('Failed to load ethers.js from CDN')"></script>
+    <script>
+        // Fallback CDN for ethers.js
+        if (typeof ethers === 'undefined') {
+            document.write('<script src="https://unpkg.com/ethers@5.7.2/dist/ethers.umd.min.js"><\/script>');
+        }
+    </script>
+    <script src="js/contract-abi.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
